@@ -11,4 +11,30 @@ async function run(fn){if(busy)return;busy=true;document.querySelectorAll('butto
 $('login').onclick=()=>run(async()=>{key=$('token').value.trim();$('token').value='';if(!key)throw Error('Ange nyckeln');await load();$('editor').hidden=false;status('Ansluten.');});$('projects').onchange=select;$('logout').onclick=()=>location.reload();
 $('save').onclick=()=>run(async()=>{let name=$('name').value.trim(),desc=$('desc').value.trim(),cat=$('category').value,old=current(),id=old?.dataset.adminId||crypto.randomUUID(),entries=[];if(!name||!desc)throw Error('Fyll i namn och beskrivning.');let paths={};for(const kind of ['before','after']){let data=await photo($(kind).files[0]);let path='projekt-'+id+'-'+kind+'.jpg';if(data){entries.push(await blob(path,data));paths[kind]='/'+path}else if(old?.dataset[kind])paths[kind]=old.dataset[kind]}if(!paths.after)throw Error('Välj en efterbild.');let el=doc.createElement('figure');el.className='work';el.dataset.k=cat;el.dataset.adminId=id;for(const kind of ['before','after']){if(!paths[kind])continue;el.dataset[kind]=paths[kind];let b=doc.createElement('button');b.type='button';b.dataset.cap=name+' – '+(kind==='before'?'Före':'Efter');let img=doc.createElement('img');img.src=paths[kind];img.alt=b.dataset.cap;img.loading='lazy';b.append(img);let label=doc.createElement('span');label.textContent=kind==='before'?'Före':'Efter';b.append(label);el.append(b)}let cap=doc.createElement('figcaption'),b=doc.createElement('b'),s=doc.createElement('span');b.textContent=name;s.textContent=desc;cap.append(b,s);el.append(cap);if(old)old.replaceWith(el);else doc.querySelector('.works').prepend(el);try{await publish(entries)}catch(e){await load();throw e}});
 $('remove').onclick=()=>run(async()=>{let el=current();if(!el||!confirm('Ta bort projektet från hemsidan?'))return;el.remove();try{await publish([])}catch(e){await load();throw e}});
+const removeBefore = document.createElement('button');
+removeBefore.textContent = 'Ta bort förebild';
+removeBefore.style.background = '#a83232';
+$('before').after(removeBefore);
+
+removeBefore.onclick = () => run(async () => {
+  let el = current();
+  if (!el || !el.dataset.before) {
+    status('Projektet har ingen förebild.');
+    return;
+  }
+  if (!confirm('Vill du ta bort förebilden?')) return;
+  const path = el.dataset.before;
+  for (const img of el.querySelectorAll('img')) {
+    if (img.getAttribute('src') === path) {
+      img.closest('button').remove();
+    }
+  }
+  delete el.dataset.before;
+  try {
+    await publish([]);
+  } catch(e) {
+    await load();
+    throw e;
+  }
+});
 </script></html>
