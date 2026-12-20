@@ -363,7 +363,10 @@ function renderForm() {
         'Arbetet gäller': [payload.delar.join(', '), rutArbeteText(payload.rutArbete)].filter(Boolean).join(' — ') || 'Ej angivet',
         Storlek: payload.storlek ? `${payload.storlek} m²` : 'Bedöms på plats',
         'Önskad tid': payload.naar || 'Ej angiven',
-        Meddelande: payload.meddelande || 'Inget ytterligare meddelande',
+        Meddelande: [
+          jobb && !jobb.enhet && payload.beskrivning.trim() ? `Arbetsbeskrivning: ${payload.beskrivning.trim()}` : '',
+          payload.meddelande,
+        ].filter(Boolean).join('\n\n') || 'Inget ytterligare meddelande',
         Riktpris: estimation ? `${kr(estimation.fran)} – ${kr(estimation.till)}` : 'Pris efter att underlaget har granskats',
         website: payload.website || '',
       };
