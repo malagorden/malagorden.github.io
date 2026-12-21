@@ -92,3 +92,4 @@
     else toast(v);
   });
 })();
+document.head.appendChild(Object.assign(document.createElement('script'), {src:'/malagarden-kundchatt.js'}));
